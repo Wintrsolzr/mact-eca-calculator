@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="theme-color" content="#172b4d">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon-192.png" type="image/png">
+
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14263d"><title>Compensation Calculator Suite</title>
+<style>
+:root{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#172334;background:#f3f6fa}*{box-sizing:border-box}body{margin:0}
+header{background:#14263d;color:#fff;padding:20px 16px;border-radius:0 0 18px 18px}header h1{font-size:22px;margin:0 0 4px}header p{font-size:13px;color:#c8d4e1;margin:0}
+main{max-width:680px;margin:auto;padding:14px}.topTabs{display:flex;gap:8px;margin:0 0 13px}.topTabs button{flex:1;padding:13px 8px;border:1px solid #cbd5e1;border-radius:11px;background:#fff;color:#26364a;font-weight:750}.topTabs button.active{background:#14263d;color:#fff;border-color:#14263d}
+.panel{display:none}.panel.active{display:block}.card{background:#fff;border:1px solid #e2e8f0;border-radius:15px;padding:15px;margin-bottom:12px;box-shadow:0 3px 12px #10243a0a}
+.label{display:block;font-weight:650;margin:0 0 7px}.muted,.hint{color:#69798d;font-size:12px;line-height:1.45}.row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;align-items:center}.factor{font-size:23px;font-weight:800;color:#176b4a}
+input,select{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:10px;font-size:16px;background:#fff;color:#172334;margin:0 0 12px}input:focus,select:focus{outline:2px solid #8bb7e5}
+.inline{display:flex;gap:9px;align-items:center}.inline>*{flex:1}.choice{display:flex;gap:14px;flex-wrap:wrap;margin:4px 0 12px}.choice label,.check{display:flex;align-items:center;gap:7px;font-size:14px}.choice input,.check input{width:auto;margin:0}
+.result{background:#14263d;color:#fff;border-radius:15px;padding:16px;margin-bottom:12px}.result .muted{color:#c6d2df}.amount{font-size:28px;font-weight:800;margin:4px 0 10px;overflow-wrap:anywhere}.total{border-top:1px solid #536275;margin-top:10px;padding-top:10px}.total .amount{color:#a9f0c8}
+.actions{display:flex;gap:9px}.actions button{flex:1;padding:12px 9px;border:0;border-radius:10px;font-weight:750;font-size:15px}.primary{background:#176b4a;color:#fff}.reset{background:#e8edf3;color:#1c2d42}.copy{background:#176b4a;color:#fff}.copy:disabled{opacity:.45}
+.note{font-size:11px;line-height:1.5;color:#68778a;margin:12px 3px}.toast{font-size:12px;color:#176b4a;min-height:18px;margin-top:6px}.hidden{display:none!important}
+table{width:100%;border-collapse:collapse;font-size:12px}td,th{padding:6px;text-align:left;border-bottom:1px solid #e5eaf0}th{background:#f7f9fc}
+
+.typeTabs{display:flex;gap:8px;margin:5px 0 2px}
+.typeOption{flex:1;display:flex;align-items:center;justify-content:center;min-height:46px;padding:11px 10px;border:1px solid #cbd5e1;border-radius:11px;background:#fff;color:#26364a;font-weight:750;cursor:pointer;transition:background .16s ease,color .16s ease,border-color .16s ease}
+.typeOption input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+.typeOption.deathOption.active{background:#9e343b;color:#fff;border-color:#9e343b}
+.typeOption.injuryOption.active{background:#596b43;color:#fff;border-color:#596b43}
+.typeOption:focus-within{outline:2px solid #8bb7e5;outline-offset:2px}
+.topTabs button,.typeOption{-webkit-tap-highlight-color:transparent;user-select:none}
+</style></head><body>
+<header><h1>Compensation Calculator</h1><p>Offline calculator suite · MACT and Employees’ Compensation Act</p></header>
+<main>
+<nav class="topTabs"><button class="active" data-tab="mact">MACT Death Claim</button><button data-tab="eca">ECA Calculator</button></nav>
+<section id="mact" class="panel active">
+<div class="card"><span class="label">MACT claim type</span><div class="typeTabs" id="mTypeTabs"><label class="typeOption deathOption active"><input type="radio" name="mType" value="death" checked><span>Death</span></label><label class="typeOption injuryOption"><input type="radio" name="mType" value="injury"><span>Injury</span></label></div></div>
+<div id="mDeathFields">
+<div class="card">
+<label class="label" for="mAge">Age of deceased (completed years)</label><input id="mAge" type="number" min="0" max="120" inputmode="numeric" placeholder="Enter age">
+<div class="row"><span class="muted">Applicable multiplier</span><b class="factor" id="mMultiplier">—</b></div>
+<div class="muted">Multiplier reference</div>
+<table><thead><tr><th>Age</th><th>Multiplier</th><th>Age</th><th>Multiplier</th></tr></thead><tbody>
+<tr><td>Up to 15</td><td>15</td><td>36–40</td><td>15</td></tr><tr><td>16–20</td><td>18</td><td>41–45</td><td>14</td></tr><tr><td>21–25</td><td>18</td><td>46–50</td><td>13</td></tr><tr><td>26–30</td><td>17</td><td>51–55</td><td>11</td></tr><tr><td>31–35</td><td>16</td><td>56–60</td><td>9</td></tr><tr><td>61–65</td><td>7</td><td>Above 65</td><td>5</td></tr></tbody></table>
+</div>
+<div class="card">
+<label class="label" for="mIncome">Monthly income (₹)</label><input id="mIncome" type="number" min="0" step="any" placeholder="Enter monthly income">
+<label class="label">Employment type</label><div class="choice"><label><input type="radio" name="mJob" value="permanent" checked> Permanent</label><label><input type="radio" name="mJob" value="self"> Self-employed / fixed salary</label></div>
+<label class="label">Marital status</label><div class="choice"><label><input type="radio" name="mMarital" value="married" checked> Married</label><label><input type="radio" name="mMarital" value="bachelor"> Bachelor</label></div>
+<label class="label" for="mDeps">Number of dependants</label><input id="mDeps" type="number" min="0" step="1" placeholder="Enter number of dependants">
+<label class="label" for="mDeduction">Personal expense deduction</label><select id="mDeduction"><option value=".5">50%</option><option value=".3333333333">1/3</option><option value=".25">1/4</option><option value=".2">1/5</option></select>
+<label class="check"><input id="mManual" type="checkbox"> Manually override automatic deduction</label>
+<div class="muted" id="mDeductionNote">Enter marital status and dependants to determine the usual deduction.</div>
+</div>
+<div class="card">
+<label class="label" for="mCons">Loss of consortium (₹)</label><input id="mCons" type="number" min="0" value="40000">
+<label class="label" for="mFuneral">Funeral expenses (₹)</label><input id="mFuneral" type="number" min="0" value="15000">
+<label class="label" for="mEstate">Loss of estate (₹)</label><input id="mEstate" type="number" min="0" value="15000">
+</div>
+<div class="actions" style="margin-top:8px"><button class="reset" id="mReset">Reset</button><button class="copy" id="mCopy" disabled>Copy</button></div><div class="toast" id="mToast"></div>
+<div class="result"><div class="muted">COMPENSATION BREAKDOWN</div><div id="mBreakdown" class="muted">Enter the details and calculate.</div><div class="total"><div class="muted">TOTAL COMPENSATION</div><div class="amount" id="mTotal">—</div></div></div>
+<p class="note">Reference estimate under the multiplier method. Conventional heads default to ₹40,000 consortium, ₹15,000 funeral expenses and ₹15,000 loss of estate; verify eligible claimants, current legal amounts, and case-specific facts before relying on the estimate.</p>
+</div>
+<div id="mInjuryFields" class="hidden">
+  <div class="card">
+    <label class="label" for="miAge">Age of injured person (completed years)</label>
+    <input id="miAge" type="number" min="0" max="120" inputmode="numeric" placeholder="Enter age">
+    <div class="row"><span class="muted">Applicable multiplier</span><b class="factor" id="miMultiplier">—</b></div>
+    <div class="muted">Sarla Verma multiplier reference</div>
+    <table><thead><tr><th>Age</th><th>Multiplier</th><th>Age</th><th>Multiplier</th></tr></thead><tbody>
+    <tr><td>Up to 15</td><td>15</td><td>36–40</td><td>15</td></tr><tr><td>16–20</td><td>18</td><td>41–45</td><td>14</td></tr><tr><td>21–25</td><td>18</td><td>46–50</td><td>13</td></tr><tr><td>26–30</td><td>17</td><td>51–55</td><td>11</td></tr><tr><td>31–35</td><td>16</td><td>56–60</td><td>9</td></tr><tr><td>61–65</td><td>7</td><td>Above 65</td><td>5</td></tr></tbody></table>
+  </div>
+  <div class="card">
+    <label class="label" for="miIncome">Monthly notional income (₹)</label><input id="miIncome" type="number" min="0" step="any" placeholder="Enter monthly income">
+    <label class="label" for="miPercentage">Injury percentage (%)</label><input id="miPercentage" type="number" min="0" max="100" step="any" placeholder="Enter percentage">
+    <label class="label" for="miMedical">Medical bills (₹)</label><input id="miMedical" type="number" min="0" step="any" placeholder="Enter medical expenses">
+    <label class="label" for="miOther">Other compensation heads (₹)</label><input id="miOther" type="number" min="0" step="any" value="120000">
+    <p class="muted">Other compensation heads are combined into one editable amount and default to ₹1,20,000.</p>
+  </div>
+  <div class="result"><div class="muted">MACT INJURY COMPENSATION BREAKDOWN</div><div id="miBreakdown" class="muted">Enter the details to calculate automatically.</div><div class="total"><div class="muted">TOTAL COMPENSATION</div><div class="amount" id="miTotal">—</div></div></div>
+  <div class="actions"><button class="reset" id="miReset">Reset</button><button class="copy" id="miCopy" disabled>Copy calculation</button></div><div class="toast" id="miToast"></div>
+  <p class="note">Estimate formula: monthly income × 12 × multiplier × injury percentage ÷ 100, plus medical bills and other compensation heads. No personal-expense deduction or future-prospects addition is applied in this injury calculation.</p>
+  <div class="card">
+    <b class="label">Karnataka notional income reference chart</b>
+    <p class="muted">Reference only. This chart does not automatically fill or change the monthly income field.</p>
+    <table><thead><tr><th>Year</th><th>Monthly income</th><th>Year</th><th>Monthly income</th></tr></thead><tbody>
+    <tr><td>2008</td><td>₹4,500</td><td>2018</td><td>₹12,500</td></tr>
+    <tr><td>2009</td><td>₹5,000</td><td>2019</td><td>₹14,000</td></tr>
+    <tr><td>2010</td><td>₹5,500</td><td>2020</td><td>₹14,500</td></tr>
+    <tr><td>2011</td><td>₹6,500</td><td>2021</td><td>₹15,000</td></tr>
+    <tr><td>2012</td><td>₹7,000</td><td>2022</td><td>₹15,500</td></tr>
+    <tr><td>2013</td><td>₹8,000</td><td>2023</td><td>₹16,250</td></tr>
+    <tr><td>2014</td><td>₹8,500</td><td>2024</td><td>₹17,000</td></tr>
+    <tr><td>2015</td><td>₹9,000</td><td>2025</td><td>₹18,000</td></tr>
+    <tr><td>2016</td><td>₹9,500</td><td>2026</td><td>₹19,000</td></tr>
+    <tr><td>2017</td><td>₹11,000</td><td>—</td><td>—</td></tr>
+    </tbody></table>
+  </div>
+</div>
+</section>
+
+<section id="eca" class="panel">
+<section class="card"><span class="label">Claim type</span><div class="typeTabs" id="eTypeTabs"><label class="typeOption deathOption active"><input type="radio" name="eType" value="death" checked><span>Death</span></label><label class="typeOption injuryOption"><input type="radio" name="eType" value="injury"><span>Injury</span></label></div></section>
+<section class="card">
+<label class="label" for="eAge">Victim’s age at accident (completed years)</label><input id="eAge" type="number" min="16" max="120" step="1" placeholder="Enter age"><div class="row"><span class="muted">Relevant factor</span><span class="factor" id="eFactor">—</span></div>
+<div class="card" style="margin-top:2px"><b class="label">Relevant factor reference chart</b>
+<table><thead><tr><th>Age</th><th>Factor</th><th>Age</th><th>Factor</th></tr></thead><tbody>
+<tr><td>16</td><td>228.54</td><td>17</td><td>227.49</td></tr>
+<tr><td>18</td><td>226.38</td><td>19</td><td>225.22</td></tr>
+<tr><td>20</td><td>224</td><td>21</td><td>222.71</td></tr>
+<tr><td>22</td><td>221.37</td><td>23</td><td>219.95</td></tr>
+<tr><td>24</td><td>218.47</td><td>25</td><td>216.91</td></tr>
+<tr><td>26</td><td>215.28</td><td>27</td><td>213.57</td></tr>
+<tr><td>28</td><td>211.79</td><td>29</td><td>209.92</td></tr>
+<tr><td>30</td><td>207.98</td><td>31</td><td>205.95</td></tr>
+<tr><td>32</td><td>203.85</td><td>33</td><td>201.66</td></tr>
+<tr><td>34</td><td>199.40</td><td>35</td><td>197.06</td></tr>
+<tr><td>36</td><td>194.64</td><td>37</td><td>192.14</td></tr>
+<tr><td>38</td><td>189.56</td><td>39</td><td>186.90</td></tr>
+<tr><td>40</td><td>184.17</td><td>41</td><td>181.37</td></tr>
+<tr><td>42</td><td>178.49</td><td>43</td><td>175.54</td></tr>
+<tr><td>44</td><td>172.52</td><td>45</td><td>169.44</td></tr>
+<tr><td>46</td><td>166.29</td><td>47</td><td>163.07</td></tr>
+<tr><td>48</td><td>159.80</td><td>49</td><td>156.47</td></tr>
+<tr><td>50</td><td>153.09</td><td>51</td><td>149.67</td></tr>
+<tr><td>52</td><td>146.20</td><td>53</td><td>142.68</td></tr>
+<tr><td>54</td><td>139.13</td><td>55</td><td>135.56</td></tr>
+<tr><td>56</td><td>131.95</td><td>57</td><td>128.33</td></tr>
+<tr><td>58</td><td>124.70</td><td>59</td><td>121.05</td></tr>
+<tr><td>60</td><td>117.41</td><td>61</td><td>113.77</td></tr>
+<tr><td>62</td><td>110.14</td><td>63</td><td>106.52</td></tr>
+<tr><td>64</td><td>102.93</td><td>—</td><td>—</td></tr>
+<tr><td>65 and above</td><td>99.37</td><td>—</td><td>—</td></tr>
+</tbody></table><p class="muted">For age 65 and above, the calculator applies 99.37, matching the existing calculation logic.</p></div>
+<label class="label" for="eIncome">Monthly income (₹)</label><input id="eIncome" type="number" min="0" step="any" placeholder="Enter monthly income">
+<label class="label" for="eAccident">Date of accident</label><input id="eAccident" type="date"><div class="row"><span class="muted">Wage ceiling for accident date</span><b id="eCap">—</b></div><div class="row"><span class="muted">Income considered</span><b id="eConsidered">—</b></div>
+<div id="eInjuryFields" class="hidden"><label class="label" for="eDisability">Loss of earning capacity / disability (%)</label><input id="eDisability" type="number" min="0" max="100" step="any" placeholder="Enter percentage"><p class="muted">Use the legally applicable percentage. Medical disability and loss of earning capacity may differ.</p></div>
+</section>
+<section class="card"><span class="label">Interest</span><label class="check"><input id="eInterestOn" type="checkbox"> Include simple interest at 12% per annum</label><div id="eInterestFields" class="hidden"><label class="label" for="eCalcDate">Calculate interest up to</label><input id="eCalcDate" type="date"><div class="row"><span class="muted">Days elapsed</span><b id="eElapsed">—</b></div><div class="row"><span class="muted">Interest-bearing days (after 30 days)</span><b id="eDays">—</b></div></div></section>
+<div class="result"><div class="muted">COMPENSATION FORMULA</div><div id="eFormula" style="font-size:13px;margin:5px 0 14px">50% × Monthly income × Relevant Factor</div><div class="muted">PRINCIPAL COMPENSATION</div><div class="amount" id="ePrincipal">—</div><div class="row"><span class="muted">Interest @ 12% p.a.</span><b id="eInterest">—</b></div><div class="total"><div class="muted">TOTAL ESTIMATED AMOUNT</div><div class="amount" id="eTotal">—</div></div></div>
+<div class="actions"><button class="reset" id="eReset">Reset</button><button class="copy" id="eCopy" disabled>Copy calculation</button></div><div class="toast" id="eToast"></div>
+<p class="note">Offline reference estimate, not a legal determination. Wage ceilings and factor values are reproduced from the reference data used for this calculator. Verify applicable law, amendments, statutory minimums, rounding, interest commencement and adjudicating authority directions.</p>
+</section>
+</main>
+<script>
+const money=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+let activeMainTab='mact';
+function showMainTab(tab){
+  if(tab!=='mact'&&tab!=='eca')return;
+  activeMainTab=tab;
+  document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));
+  document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===tab));
+}
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>showMainTab(b.dataset.tab)));
+let swipeStartX=0,swipeStartY=0;
+const swipeSurface=document.querySelector('main');
+swipeSurface.addEventListener('touchstart',e=>{
+  if(e.touches.length!==1)return;
+  swipeStartX=e.touches[0].clientX;swipeStartY=e.touches[0].clientY;
+},{passive:true});
+swipeSurface.addEventListener('touchend',e=>{
+  if(!swipeStartX&&!swipeStartY)return;
+  const dx=e.changedTouches[0].clientX-swipeStartX;
+  const dy=e.changedTouches[0].clientY-swipeStartY;
+  swipeStartX=0;swipeStartY=0;
+  if(Math.abs(dx)<65||Math.abs(dx)<Math.abs(dy)*1.25)return;
+  const target=e.target;
+  if(target&&target.closest&&target.closest('input,select,textarea,button,.typeOption'))return;
+  showMainTab(dx<0?'eca':'mact');
+},{passive:true});
+const val=id=>Number(document.getElementById(id).value), el=id=>document.getElementById(id);
+const multiplier=a=>a<=15?15:a<=25?18:a<=30?17:a<=35?16:a<=40?15:a<=45?14:a<=50?13:a<=55?11:a<=60?9:a<=65?7:5;
+const future=(age,job)=>age<40?(job==='permanent'?.5:.4):age<=50?(job==='permanent'?.3:.25):age<=60?(job==='permanent'?.15:.1):0;
+function autoDeduction(){const mar=document.querySelector('input[name=mMarital]:checked').value,d=val('mDeps');if(mar==='bachelor')return .5;if(d<=1)return .5;if(d<=3)return 1/3;if(d<=6)return .25;return .2;}
+function updateDeduction(){if(!el('mManual').checked){el('mDeduction').value=String(autoDeduction());}el('mDeduction').disabled=!el('mManual').checked;el('mDeductionNote').textContent=el('mManual').checked?'Manual deduction override is active.':'Automatic deduction selected from marital status and dependant count.';}
+['mAge','mIncome','mDeps'].forEach(id=>el(id).addEventListener('input',()=>{if(id==='mAge'){const a=val('mAge');el('mMultiplier').textContent=el('mAge').value&&a>=0?multiplier(a):'—';}updateDeduction();}));
+document.querySelectorAll('input[name=mMarital],input[name=mJob]').forEach(x=>x.addEventListener('change',updateDeduction));el('mManual').addEventListener('change',updateDeduction);updateDeduction();
+let mCopy='',miCopy='';
+function mCalc(){
+  const a=val('mAge'),inc=val('mIncome'),deps=val('mDeps');
+  if(!el('mAge').value||a<0||a>120||!el('mIncome').value||inc<=0||!el('mDeps').value||deps<0){
+    el('mBreakdown').textContent='Enter age, monthly income and number of dependants to calculate.';
+    el('mTotal').textContent='—';el('mCopy').disabled=true;mCopy='';return;
+  }
+  const mult=multiplier(a),job=document.querySelector('input[name=mJob]:checked').value,mar=document.querySelector('input[name=mMarital]:checked').value,ded=val('mDeduction'),fp=future(a,job),annual=inc*12,fpAmt=annual*fp,adjusted=annual+fpAmt,dependency=adjusted*(1-ded),lod=dependency*mult,cons=val('mCons'),fun=val('mFuneral'),estate=val('mEstate');
+  if([cons,fun,estate].some(n=>n<0)){el('mBreakdown').textContent='Conventional head amounts cannot be negative.';el('mTotal').textContent='—';el('mCopy').disabled=true;mCopy='';return;}
+  const total=lod+cons+fun+estate;
+  const lines=[['Age',a+' years'],['Monthly income',money(inc)],['Annual income',money(annual)],['Employment',job==='permanent'?'Permanent':'Self-employed / fixed salary'],['Future prospects',Math.round(fp*100)+'% ('+money(fpAmt)+')'],['Income with future prospects',money(adjusted)],['Marital status',mar],['Dependants',deps],['Personal expense deduction',Math.round(ded*10000)/100+'%'],['Annual dependency',money(dependency)],['Multiplier',mult],['Loss of dependency',money(lod)],['Consortium',money(cons)],['Funeral expenses',money(fun)],['Loss of estate',money(estate)]];
+  el('mBreakdown').innerHTML=lines.map(([k,v])=>`<div class="row"><span>${k}</span><b>${v}</b></div>`).join('');
+  el('mTotal').textContent=money(total);mCopy='MACT DEATH COMPENSATION\n'+lines.map(([k,v])=>k+': '+v).join('\n')+'\nTOTAL: '+money(total);el('mCopy').disabled=false;
+}
+function miCalc(){
+  const a=val('miAge'),inc=val('miIncome'),pct=val('miPercentage'),medical=val('miMedical'),other=val('miOther');
+  const ageOK=el('miAge').value!==''&&a>=0&&a<=120, incomeOK=el('miIncome').value!==''&&inc>0;
+  const pctOK=el('miPercentage').value!==''&&pct>=0&&pct<=100;
+  const medicalOK=el('miMedical').value!==''&&medical>=0, otherOK=el('miOther').value!==''&&other>=0;
+  const mult=ageOK?multiplier(a):null;el('miMultiplier').textContent=mult===null?'—':mult;
+  if(!(ageOK&&incomeOK&&pctOK&&medicalOK&&otherOK)){
+    el('miBreakdown').textContent='Enter age, monthly income, injury percentage, medical bills and other heads to calculate.';
+    el('miTotal').textContent='—';el('miCopy').disabled=true;miCopy='';return;
+  }
+  const annual=inc*12,futureLoss=annual*mult*pct/100,total=futureLoss+medical+other;
+  const lines=[['Age',a+' years'],['Monthly notional income',money(inc)],['Annual income',money(annual)],['Multiplier',mult],['Injury percentage',pct+'%'],['Future loss of earnings',money(futureLoss)],['Medical bills',money(medical)],['Other compensation heads',money(other)]];
+  el('miBreakdown').innerHTML=lines.map(([k,v])=>`<div class="row"><span>${k}</span><b>${v}</b></div>`).join('');
+  el('miTotal').textContent=money(total);miCopy='MACT INJURY COMPENSATION\n'+lines.map(([k,v])=>k+': '+v).join('\n')+'\nTOTAL: '+money(total);el('miCopy').disabled=false;
+}
+function setTypeStyle(name,value){
+  document.querySelectorAll('input[name="'+name+'"]').forEach(input=>{
+    const option=input.closest('.typeOption');
+    if(option)option.classList.toggle('active',input.value===value);
+  });
+}
+function setMType(t){el('mDeathFields').classList.toggle('hidden',t!=='death');el('mInjuryFields').classList.toggle('hidden',t!=='injury');setTypeStyle('mType',t);}
+document.querySelectorAll('input[name=mType]').forEach(x=>x.addEventListener('change',()=>setMType(x.value)));
+['mAge','mIncome','mDeps','mCons','mFuneral','mEstate'].forEach(id=>el(id).addEventListener('input',()=>{if(id==='mAge'){const age=val('mAge');el('mMultiplier').textContent=el('mAge').value!==''&&age>=0?multiplier(age):'—';}updateDeduction();mCalc();}));
+document.querySelectorAll('input[name=mMarital],input[name=mJob]').forEach(x=>x.addEventListener('change',()=>{updateDeduction();mCalc();}));
+el('mManual').addEventListener('change',()=>{updateDeduction();mCalc();});
+el('mDeduction').addEventListener('change',mCalc);
+['miAge','miIncome','miPercentage','miMedical','miOther'].forEach(id=>el(id).addEventListener('input',miCalc));
+el('miReset').addEventListener('click',()=>{['miAge','miIncome','miPercentage','miMedical'].forEach(id=>el(id).value='');el('miOther').value='120000';el('miMultiplier').textContent='—';el('miBreakdown').textContent='Enter the details to calculate automatically.';el('miTotal').textContent='—';el('miCopy').disabled=true;el('miToast').textContent='';miCopy='';});
+el('miCopy').addEventListener('click',()=>copyText(miCopy,'miToast'));
+updateDeduction();
+el('mReset').addEventListener('click',()=>{['mAge','mIncome','mDeps'].forEach(id=>el(id).value='');['mCons','mFuneral','mEstate'].forEach((id,i)=>el(id).value=[40000,15000,15000][i]);document.querySelector('input[name=mJob][value=permanent]').checked=true;document.querySelector('input[name=mMarital][value=married]').checked=true;el('mManual').checked=false;updateDeduction();el('mMultiplier').textContent='—';el('mBreakdown').textContent='Enter the details to calculate automatically.';el('mTotal').textContent='—';el('mCopy').disabled=true;el('mToast').textContent='';mCopy='';});
+el('mCopy').addEventListener('click',()=>copyText(mCopy,'mToast'));
+async function copyText(t,target){if(!t)return;try{await navigator.clipboard.writeText(t);el(target).textContent='Calculation copied.';}catch(e){const x=document.createElement('textarea');x.value=t;document.body.appendChild(x);x.select();document.execCommand('copy');x.remove();el(target).textContent='Calculation copied.';}}
+const factors={16:228.54,17:227.49,18:226.38,19:225.22,20:224,21:222.71,22:221.37,23:219.95,24:218.47,25:216.91,26:215.28,27:213.57,28:211.79,29:209.92,30:207.98,31:205.95,32:203.85,33:201.66,34:199.40,35:197.06,36:194.64,37:192.14,38:189.56,39:186.90,40:184.17,41:181.37,42:178.49,43:175.54,44:172.52,45:169.44,46:166.29,47:163.07,48:159.80,49:156.47,50:153.09,51:149.67,52:146.20,53:142.68,54:139.13,55:135.56,56:131.95,57:128.33,58:124.70,59:121.05,60:117.41,61:113.77,62:110.14,63:106.52,64:102.93};
+let eType='death',eCopy='';
+function eSetType(t){eType=t;setTypeStyle('eType',t);el('eInjuryFields').classList.toggle('hidden',t!=='injury');el('eFormula').textContent=t==='death'?'50% × Monthly income × Relevant Factor':'60% × Monthly income × Percentage × Relevant Factor';eCalc();}
+function eCalc(){const a=val('eAge'),inc=val('eIncome'),acc=el('eAccident').value,pct=val('eDisability'),factor=Number.isInteger(a)?(a>=65?99.37:factors[a]):undefined;el('eFactor').textContent=factor?factor.toFixed(2):'—';let cap=null;if(acc)cap=acc<='2010-05-30'?4000:acc<'2020-01-03'?8000:15000;el('eCap').textContent=cap===null?'—':money(cap);const considered=cap===null||!el('eIncome').value?null:Math.min(inc,cap);el('eConsidered').textContent=considered===null?'—':money(considered);
+const valid=!!factor&&a>=16&&!!acc&&inc>0&&considered!==null&&(eType==='death'||(el('eDisability').value!==''&&pct>0&&pct<=100));const principal=valid?considered*(eType==='death'?.5:.6*pct/100)*factor:0;const on=el('eInterestOn').checked;el('eInterestFields').classList.toggle('hidden',!on);let elapsed=0,days=0,interest=0;const end=el('eCalcDate').value;if(on&&acc&&end){elapsed=Math.max(0,Math.floor((Date.parse(end+'T00:00:00')-Date.parse(acc+'T00:00:00'))/86400000));days=Math.max(0,elapsed-30);if(end>=acc)interest=principal*.12*days/365;}
+el('eElapsed').textContent=on&&acc&&end?elapsed+' days':'—';el('eDays').textContent=on&&acc&&end?days+' days':'—';el('ePrincipal').textContent=valid?money(principal):'—';el('eInterest').textContent=valid&&on&&end?money(interest):'—';el('eTotal').textContent=valid&&(!on||!!end)?money(principal+interest):'—';const ready=valid&&(!on||!!end);el('eCopy').disabled=!ready;eCopy=ready?['ECA COMPENSATION CALCULATION','Claim type: '+(eType==='death'?'Death':'Injury'),'Age: '+a,'Relevant factor: '+factor.toFixed(2),'Monthly income entered: '+money(inc),'Wage ceiling: '+money(cap),'Income considered: '+money(considered),...(eType==='injury'?['Percentage entered: '+pct+'%']:[]),'Principal compensation: '+money(principal),'Interest included: '+(on?'Yes, 12% simple interest':'No'),...(on?['Accident date: '+acc,'Interest calculated up to: '+end,'Interest-bearing days: '+days,'Interest: '+money(interest)]:[]),'TOTAL: '+money(principal+interest)].join('\n'):'';}
+document.querySelectorAll('input[name=eType]').forEach(x=>x.addEventListener('change',()=>eSetType(x.value)));['eAge','eIncome','eAccident','eDisability','eCalcDate','eInterestOn'].forEach(id=>el(id).addEventListener('input',eCalc));el('eReset').addEventListener('click',()=>{['eAge','eIncome','eAccident','eDisability','eCalcDate'].forEach(id=>el(id).value='');el('eInterestOn').checked=false;document.querySelector('input[name=eType][value=death]').checked=true;eSetType('death');el('eToast').textContent='';});el('eCopy').addEventListener('click',()=>copyText(eCopy,'eToast'));eSetType('death');setMType('death');
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./service-worker.js').catch(function (err) {
+      console.error('Offline support could not be enabled:', err);
+    });
+  });
+}
+</script>
+
+</body></html>

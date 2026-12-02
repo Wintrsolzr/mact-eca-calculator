@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mact-eca-calculator-v1';
+const CACHE_NAME = 'mact-eca-calculator-v3';
 const APP_FILES = [
   './',
   './index.html',
